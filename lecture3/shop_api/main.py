@@ -6,7 +6,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, ConfigDict
 
 app = FastAPI(title="Shop API")
-Instrumentator().instrument(app).expose(app)
+Instrumentator(excluded_handlers=["/metrics"]).instrument(app).expose(app)
 
 items_db: dict[int, "Item"] = {}
 carts_db: dict[int, dict[int, int]] = {}
