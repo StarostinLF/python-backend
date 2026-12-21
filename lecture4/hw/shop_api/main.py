@@ -3,7 +3,7 @@ from http import HTTPStatus
 
 from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import Boolean, Float, ForeignKey, String, create_engine, func, select
+from sqlalchemy import Boolean, ForeignKey, Numeric, String, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 engine = create_engine(
@@ -20,7 +20,7 @@ class ItemDb(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
-    price: Mapped[float] = mapped_column(Float)
+    price: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
     deleted: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
