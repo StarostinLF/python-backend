@@ -138,20 +138,31 @@ def test_get_deleted_item_not_found():
 
 
 def test_get_item_list_with_filters():
-    create_item("milk", 50.0)
+    milk = create_item("milk", 50.0)
     bread = create_item("bread", 150.0)
-    create_item("cheese", 300.0)
+    cheese = create_item("cheese", 300.0)
 
-    assert len(client.get("/item").json()) == 3
-    assert len(client.get("/item", params={"limit": 1}).json()) == 1
-    assert len(client.get("/item", params={"offset": 2}).json()) == 1
-    assert len(client.get("/item", params={"min_price": 100}).json()) == 2
-    assert len(client.get("/item", params={"max_price": 100}).json()) == 1
+    assert [i["id"] for i in client.get("/item").json()] == [
+        milk["id"],
+        bread["id"],
+        cheese["id"],
+    ]
+    assert [i["id"] for i in client.get("/item", params={"limit": 1}).json()] == [milk["id"]]
+    assert [i["id"] for i in client.get("/item", params={"offset": 2}).json()] == [cheese["id"]]
+    assert [i["id"] for i in client.get("/item", params={"min_price": 100}).json()] == [
+        bread["id"],
+        cheese["id"],
+    ]
+    assert [i["id"] for i in client.get("/item", params={"max_price": 100}).json()] == [milk["id"]]
 
     client.delete(f"/item/{bread['id']}")
 
-    assert len(client.get("/item").json()) == 2
-    assert len(client.get("/item", params={"show_deleted": True}).json()) == 3
+    assert [i["id"] for i in client.get("/item").json()] == [milk["id"], cheese["id"]]
+    assert [i["id"] for i in client.get("/item", params={"show_deleted": True}).json()] == [
+        milk["id"],
+        bread["id"],
+        cheese["id"],
+    ]
 
 
 def test_get_item_list_wrong_params():
